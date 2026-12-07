@@ -1,0 +1,10 @@
+
+0  Swat  Pakistan  KPK
+13  Karachi  Pakistan  KPK
+76  Sialkot  Pakistan  Punjab
+46  Kohat  Pakistan  KPK
+0  Gilgit  Pakistam  Northern
+0  Hunza  Pakistan  KPK
+0  Islamabad  Pakistan  Federal
+13  Multan  Pakistan  Punjab
+0 | Gujrat | Pakistan | Punjab
