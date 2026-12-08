@@ -8,3 +8,4 @@
 0  Islamabad  Pakistan  Federal
 13  Multan  Pakistan  Punjab
 0 | Gujrat | Pakistan | Punjab
+0 | Karachi | Pakistan | Sindh
