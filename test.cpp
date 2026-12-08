@@ -7,6 +7,7 @@ using namespace std;
 
 void MainMenue(){
   int choice;
+  cout<<"Welcome Dear User \n" ;
   cout<<"1. View All Destinations \n";
   cout<<"2. Search Destination \n";
   cout<<"3. Create a Trip \n";
@@ -15,6 +16,7 @@ void MainMenue(){
   cout<<"7. Weather Information \n";
   cout<<"8. Route Information \n";
   cout<<"9. Logout \n";  
+
   
   cout<<"Enter Your Choice: ";
   cin>>choice;
