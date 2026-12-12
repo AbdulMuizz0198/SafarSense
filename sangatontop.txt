@@ -1,0 +1,10 @@
+214 | Swat | Pakistan | KPK
+305 | Karachi | Pakistan | Sindh
+118 | Sialkot | Pakistan | Punjab
+427 | Murree | Pakistan | Punjab
+163 | Hunza | Pakistan | Gilgit-Baltistan
+592 | Skardu | Pakistan | Gilgit-Baltistan
+276 | Naran | Pakistan | KPK
+341 | Lahore | Pakistan | Punjab
+189 |Neelum Valley | Pakistan | AJK
+503 | Fairy Meadows | Pakistan | Gilgit-Baltistan
