@@ -1,191 +1,90 @@
 # SafarSense
 
-## Smart Travel Planning and Destination Discovery System
+**Smart Travel Planning and Destination Discovery System**
 
-SafarSense is a C++ application that helps users plan trips and explore
-destinations. Users can enter their travel plans or describe the kind of
-trip they want. The application uses available destination and travel
-information to provide suggestions and help users compare their options.
+We built SafarSense for our CS-101 semester project at GIKI. It's a C++ console program that helps travellers explore places in Pakistan, estimate trip costs and decide what to pack.
 
-## Main Features
+The three modules share one C++ source file, [test.cpp](test.cpp). The example below uses the included sample data.
 
-### Plan a Trip
+## What the demo does
 
--   Enter a destination, travel date and trip duration.
--   View available information about the selected destination.
--   Get travel and packing suggestions.
--   Save a trip for later.
+Travellers can sign up, log in and plan a trip.
 
-### Discover Destinations
+- Browse destinations or search by name to see the best season to visit and suggested clothing.
+- Choose a destination, start date, trip length and number of travellers.
+- Review the cost per person and for the whole group, then change the details, confirm or cancel.
+- View saved trips and delete their own trips.
+- Check the weather for a destination or saved trip and get packing advice.
 
--   Enter preferences such as region and temperature range.
--   Find destinations that match those preferences.
--   View suggested destinations and their matching scores.
+The admin can add destinations, enter details and generate sample weather for places that have no weather record. The program reads weather from a local file. It doesn't give a live forecast for the travel date.
 
-### Compare Destinations
+## A three-day trip to Shogran
 
--   Select two or more destinations.
--   Compare their available information.
--   See which destination best matches the user's preferences.
+In our demo, two travellers chose Shogran for 3 February 2027. We used the same rates for every destination.
 
-### Weather Information
+| Expense | Rate per person | Cost for 3 days |
+| --- | ---: | ---: |
+| Accommodation | PKR 2,500 per day | PKR 7,500 |
+| Food | PKR 1,200 per day | PKR 3,600 |
+| Transport | PKR 3,000 per trip | PKR 3,000 |
+| **Total per person** | | **PKR 14,100** |
 
--   View available weather information for selected destinations and
-    dates.
--   Check temperatures and expected conditions when forecast data is
-    available.
--   Get suggestions based on the information provided.
+The total for two people was **PKR 28,200**. The [sample weather for Shogran](screenshots/shogran-weather.png) showed temperatures from -2°C to 8°C and a 65% chance of rain, so the program suggested a winter jacket, a raincoat and waterproof footwear.
 
-### Saved Trips and Favourites
+| Trip budget | Packing advice |
+| --- | --- |
+| ![Three-day budget for two travellers in Shogran](screenshots/shogran-budget.png) | ![Clothing and footwear for cold, rainy weather](screenshots/shogran-packing.png) |
 
--   Save and view planned trips.
--   Delete trips that are no longer needed.
--   Add destinations to a favourites list.
+## Project files
 
-### Travel Information
+Keep the text files in the same folder as the program.
 
--   View general information about destinations.
--   Display available travel alerts and road updates.
--   Find useful information before travelling.
+| File | What it contains |
+| --- | --- |
+| [test.cpp](test.cpp) | The C++ code shared by all three team members |
+| `Destinations.txt` | Destination IDs, names, countries and regions |
+| `DestinationDetails.txt` | Descriptions, best seasons, typical temperatures and clothing suggestions |
+| `WeatherInfo.txt` | Destination ID, minimum temperature, maximum temperature and rain probability |
+| `trips.txt` | Saved trips with the username, destination ID, date, duration, group size and costs |
+| `UserInfo.txt` | Usernames and passwords stored in plain text |
 
-## Technologies
+SafarSense creates `UserInfo.txt` and `trips.txt` locally on first run. Both are ignored by Git. Use a made-up password for this classroom demo. Passwords are visible while typing and stored in plain text. Keep the files private and run one copy of the program at a time.
 
--   C++
--   Visual Studio Code
--   GCC or MinGW compiler
--   Text files for data storage
--   Git and GitHub
--   Weather API and JSON library (planned)
+Admin login is disabled by default. To try the admin menu, set `$env:SAFARSENSE_ADMIN_PASSWORD` in PowerShell before launching the program, then log in as `Muizz` with that value. For example, use `$env:SAFARSENSE_ADMIN_PASSWORD = Read-Host "Demo admin password"` in the same terminal. This setting only controls the local demo menu.
 
-## Project Structure
+## How to build and run
 
-``` text
-SafarSense/
-|
-|-- main.cpp
-|
-|-- destination.h
-|-- destination.cpp
-|
-|-- trip.h
-|-- trip.cpp
-|
-|-- weather.h
-|-- weather.cpp
-|
-|-- recommendation.h
-|-- recommendation.cpp
-|
-|-- fileHandling.h
-|-- fileHandling.cpp
-|
-|-- Data/
-|   |-- destinations.txt
-|   |-- savedTrips.txt
-|   |-- favourites.txt
-|
-|-- README.md
+Open PowerShell in the project folder. You'll need a C++11 compiler such as g++ from MinGW. To check the source for errors without creating an executable, run
+
+```powershell
+g++ -std=c++11 -Wall -Wextra -pedantic -fsyntax-only test.cpp
 ```
 
-## File Details
+Once the check passes, build and run the program from the same folder so it can find the text files.
 
-  -----------------------------------------------------------------------
-  File                                Purpose
-  ----------------------------------- -----------------------------------
-  `main.cpp`                          Starts the application and displays
-                                      the main menu.
-
-  `destination.h` and                 Store and manage destination
-  `destination.cpp`                   information.
-
-  `trip.h` and `trip.cpp`             Create and manage trips.
-
-  `weather.h` and `weather.cpp`       Retrieve and process weather
-                                      information.
-
-  `recommendation.h` and              Find and rank destinations based on
-  `recommendation.cpp`                user preferences.
-
-  `fileHandling.h` and                Read and write application data.
-  `fileHandling.cpp`                  
-
-  `destinations.txt`                  Stores destination records.
-
-  `savedTrips.txt`                    Stores saved trips.
-
-  `favourites.txt`                    Stores favourite destinations.
-  -----------------------------------------------------------------------
-
-## C++ Concepts
-
-The project will use the following concepts:
-
--   Variables and data types
--   Conditional statements and switch
--   Loops
--   One-dimensional and multidimensional arrays
--   Functions
--   Structures
--   Strings
--   Pointers and references
--   Pass by value and pass by reference
--   Functions with arrays and pointers
--   File handling
--   Recursion, if it is useful for a project feature
-
-## How to Compile
-
-Open a terminal in the project folder and run:
-
-``` bash
-g++ main.cpp destination.cpp trip.cpp weather.cpp recommendation.cpp fileHandling.cpp -o SafarSense
+```powershell
+g++ -std=c++11 -Wall -Wextra -pedantic test.cpp -o SafarSense.exe
+.\SafarSense.exe
 ```
 
-On Windows, run:
+## C++ concepts we used
 
-``` bash
-SafarSense.exe
-```
+- Loops and `switch` statements handle menu choices.
+- Parallel arrays store destination and weather records. We match them by destination ID.
+- A two-dimensional array stores the days in each month for regular and leap years.
+- File streams read and save records. We use `stringstream` to check numeric input.
+- Functions use pointers and references to return input through parameters. `AddDestinations()` calls itself when the admin wants to add another place.
 
-On Linux, run:
+## Our team
 
-``` bash
-./SafarSense
-```
+| Team member | Main responsibilities |
+| --- | --- |
+| Abdul Muizz | Accounts, menus, destination management and administration |
+| Shaheryar Ikram | Trip planning, budget estimates, saved trips and packing advice |
+| Abrar Akbar | Weather lookup and trip deletion |
 
-A C++ compiler is required. Weather API access and any required external
-libraries will need to be configured when those features are added.
+We write our code in VS Code and share it through Git and GitHub. Each team member reviews and commits their own changes to `test.cpp`.
 
-## Data Storage
+## Future improvements
 
-The application will use text files to keep information between runs.
-
--   `destinations.txt` contains destination details.
--   `savedTrips.txt` contains saved trip records.
--   `favourites.txt` contains favourite destinations.
-
-## Possible Future Additions
-
--   Trip budget estimates
--   Accommodation suggestions
--   Transportation information
--   Multi-day itineraries
--   More detailed destination recommendations
--   A graphical user interface
-
-## Project Information
-
-**Course:** CS-101\
-**Project:** SafarSense\
-**Language:** C++\
-**Project type:** Semester programming project
-
-### Team Members
-
-1.  Abdul Muizz 
-2.  Shehryar Ikram
-3.  Abrar Akbar
-
-------------------------------------------------------------------------
-
-SafarSense: Make every journey a smarter journey.
+We'd like to let travellers set their own daily budget and adjust transport costs based on the destination.

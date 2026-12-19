@@ -1,0 +1,3 @@
+37|Mountain hill station|Summer|2|25|Warm clothing
+19|Scenic mountain valley|Spring|0|28|Layered clothing
+73|Historical cultural city|Winter|8|42|Light clothing

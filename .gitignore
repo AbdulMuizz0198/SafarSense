@@ -1,0 +1,6 @@
+*.exe
+/UserInfo.txt
+/UserInfo_backup.txt
+/trips.txt
+/trips.bak
+/trips.tmp

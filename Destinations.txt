@@ -1,11 +1,17 @@
-
-0  Swat  Pakistan  KPK
-13  Karachi  Pakistan  KPK
-76  Sialkot  Pakistan  Punjab
-46  Kohat  Pakistan  KPK
-0  Gilgit  Pakistam  Northern
-0  Hunza  Pakistan  KPK
-0  Islamabad  Pakistan  Federal
-13  Multan  Pakistan  Punjab
-0 | Gujrat | Pakistan | Punjab
-0 | Karachi | Pakistan | Sindh
+37|Murree|Pakistan|Punjab
+82|Naran|Pakistan|KPK
+19|Hunza|Pakistan|Gilgit-Baltistan
+64|Skardu|Pakistan|Gilgit-Baltistan
+91|Swat|Pakistan|KPK
+46|Shogran|Pakistan|KPK
+12|Islamabad|Pakistan|ICT
+73|Lahore|Pakistan|Punjab
+28|Neelum Valley|Pakistan|AJK
+56|Fairy Meadows|Pakistan|Gilgit-Baltistan
+1|Sialkot|Pakistan|Punjab
+2|Kohat|Pakistan|KPK
+62|Gwadar|Pakistan|Balochistan
+3|Karachi|Pakistan|Sindh
+4|Gilgit|Pakistan|Gilgit-Baltistan
+5|Multan|Pakistan|Punjab
+6|Gujrat|Pakistan|Punjab

@@ -4,11 +4,11 @@
 #include <string>
 #include <random>
 #include <cstdio>
+#include <cstdlib>
 #include <iomanip>
 #include <cctype>
 #include <ctime>
 #include <sstream>
-#include <limits>
 using namespace std;
 
 const int MAX_DESTINATIONS = 100;
@@ -22,6 +22,15 @@ string destination[MAX_DESTINATIONS];
 string country[MAX_DESTINATIONS];
 string region[MAX_DESTINATIONS];
 int destinationCount = 0;
+
+// Destination detail arrays
+int detailDestinationID[MAX_DESTINATIONS];
+string description[MAX_DESTINATIONS];
+string bestSeason[MAX_DESTINATIONS];
+float generalMinTemp[MAX_DESTINATIONS];
+float generalMaxTemp[MAX_DESTINATIONS];
+string suggestedClothing[MAX_DESTINATIONS];
+int detailCount = 0;
 
 // Weather arrays
 int weatherDestinationID[MAX_DESTINATIONS];
@@ -111,201 +120,385 @@ bool validInt(string text, int &value){
     return true;
 }
 
-// Existing account and admin code. Muizz will update this section.
-void MainMenue(){
-  int choice;
-  do{
-    cout<<"Welcome Dear User \n" ;
-    cout<<"1. View All Destinations \n";
-    cout<<"2. Search Destination (pending) \n";
-    cout<<"3. Create a Trip \n";
-    cout<<"4. View My Trips \n";
-    cout<<"5. Delete a Trip \n";
-    cout<<"6. Packing Advice \n";
-    cout<<"7. Weather Information \n";
-    cout<<"8. Logout \n";
-    cout<<"Enter Your Choice: ";
-    if(!readNumber(&choice,1,8)) return;
-    if(choice!=8 && destinationCount==0){
-      cout<<"No destinations loaded. Check Destinations.txt."<<endl;
-      continue;
-    }
-    switch(choice){
-      case 1: viewAllDestinations(); break;
-      case 2: cout<<"Destination search is pending."<<endl; break;
-      case 3: createTrip(); break;
-      case 4: viewMyTrips(); break;
-      case 5: deleteTrip(); break;
-      case 6: packingMenu(); break;
-      case 7: weatherMenu(); break;
-    }
-  }while(choice!=8 && cin);
+bool validTemp(string text, float &value){
+    stringstream ss(text);
+    char extra;
+    if(!(ss >> value) || (ss >> extra)) return false;
+    return true;
 }
 
-ofstream MyFile("Destinations.txt",ios::app) ;
-default_random_engine generator;
+// Abdul Muizz - Accounts, destinations and admin panel
+
+// A file edited by hand may be missing its final newline.
+bool appendRecord(const string &path, const string &record){
+    ofstream out(path, ios::app);
+    if(!out) return false;
+    ifstream in(path, ios::binary | ios::ate);
+    if(!in || in.tellg() < 0) return false;
+    if(in.tellg() > 0){
+        in.seekg(-1, ios::end);
+        char last;
+        if(!in.get(last)) return false;
+        if(last != '\n') out << '\n';
+    }
+    out << record << '\n';
+    out.close();
+    return bool(out);
+}
+
+bool confirmLogout(){
+    int choice;
+    cout << "Log out?\n1. Logout\n2. Return to Main Menu\nEnter: ";
+    return !readNumber(&choice,1,2) || choice == 1;
+}
+
+default_random_engine generator(time(0));
+int generateDestinationId(int n , int &i ){
+    uniform_int_distribution<int> disturb(1,100);
+    if(i >= MAX_DESTINATIONS) return -1;
+    int c = 0;
+    while(c<i){
+        if(n == destinationID[c]){
+            n = disturb(generator);
+            c = 0;
+        }
+        else c++;
+    }
+    return n;
+}
+
+int findDetailIndex(int id){
+    for(int i=0; i<detailCount; i++){
+        if(detailDestinationID[i]==id) return i;
+    }
+    return -1;
+}
+
+void loadDestinationDetails(){
+    ifstream MyFile("DestinationDetails.txt");
+    if(!MyFile){
+        cout<<"Error opening DestinationDetails.txt"<<endl;
+        return;
+    }
+    detailCount = 0;
+    string line, data[6];
+    while(getline(MyFile,line) && detailCount<MAX_DESTINATIONS){
+        int id;
+        float low, high;
+        if(!splitRecord(line,data,6) || !validInt(data[0],id) ||
+           findDestinationIndex(id)==-1 || findDetailIndex(id)!=-1 ||
+           !validTemp(data[3],low) || !validTemp(data[4],high) || low>high){
+            cout<<"Invalid destination detail"<<endl;
+            continue;
+        }
+        detailDestinationID[detailCount] = id;
+        description[detailCount] = data[1];
+        bestSeason[detailCount] = data[2];
+        generalMinTemp[detailCount] = low;
+        generalMaxTemp[detailCount] = high;
+        suggestedClothing[detailCount] = data[5];
+        detailCount++;
+    }
+}
+
+void searchDestination(){
+    string name;
+    cout<<"Enter Destination Name: ";
+    if(!getline(cin >> ws,name)) return;
+    for(int i=0; i<destinationCount; i++){
+        if(convertToLower(name)==convertToLower(destination[i])){
+            cout<<destinationID[i]<<". "<<destination[i]<<" - "<<country[i]<<" - "<<region[i]<<endl;
+            int j = findDetailIndex(destinationID[i]);
+            if(j==-1){
+                cout<<"No additional details available."<<endl;
+                return;
+            }
+            cout<<"Description: "<<description[j]<<endl;
+            cout<<"Best Travel Season: "<<bestSeason[j]<<endl;
+            cout<<"Temperature Range: "<<generalMinTemp[j]<<" to "<<generalMaxTemp[j]<<" C"<<endl;
+            cout<<"Suggested Clothing: "<<suggestedClothing[j]<<endl;
+            return;
+        }
+    }
+    cout<<"Destination Not Found"<<endl;
+}
+
+void WeatherInformation() {
+    int choice;
+    uniform_int_distribution<int> generate(0, 10);
+    uniform_int_distribution<int> Max(10, 15);
+    uniform_int_distribution<int> disturb(0, 100);
+    do {
+        int id;
+        viewAllDestinations();
+        cout<<"Enter Destination Id: ";
+        if(!readNumber(&id,1,100)) return;
+        if(findDestinationIndex(id)==-1 || findWeatherIndex(id)!=-1){
+            cout<<"Invalid ID or weather already added."<<endl;
+            return;
+        }
+        int minimum = generate(generator);
+        int maximum = Max(generator);
+        string record = to_string(id) + "|" + to_string(minimum) + "|" +
+                        to_string(maximum) + "|" + to_string(disturb(generator));
+        if(!appendRecord("WeatherInfo.txt",record)){
+            cout<<"Could not save weather."<<endl;
+            return;
+        }
+        loadWeatherData();
+        cout<<"Weather saved for destination "<<id<<endl;
+        cout << "Press 1 to continue or 0 to return: ";
+        if(!readNumber(&choice,0,1)) return;
+    } while (choice == 1);
+}
+
+void mainMenu(){
+    int choice;
+    while(true){
+        cout<<"Welcome Dear User! \n" ;
+        cout<<endl;
+        cout<<"1. View All Destinations \n";
+        cout<<"2. Search Destination \n";
+        cout<<"3. Create a Trip \n";
+        cout<<"4. View My Trips \n";
+        cout<<"5. Delete a Trip \n";
+        cout<<"6. Packing Advice \n";
+        cout<<"7. Weather Information \n";
+        cout<<"8. Logout \n";
+        cout<<"Enter Your Choice: ";
+        if(!readNumber(&choice,1,8)) return;
+        switch(choice){
+          case 1:
+            viewAllDestinations();
+            break;
+          case 2:
+            searchDestination();
+            break;
+          case 3:
+            createTrip();
+            break;
+          case 4:
+            viewMyTrips();
+            break;
+          case 5:
+            deleteTrip();
+            break;
+          case 6:
+            packingMenu();
+            break;
+          case 7:
+            weatherMenu();
+            break;
+          case 8:
+            if(confirmLogout()) return;
+            break;
+        }
+    }
+}
 
 void AddDestinations(){
-string Destination ,Country ,Region;
-int Input ;
-// ofstream MyFile("Destinations.txt",ios::app) ;
- uniform_int_distribution<int>disturb(0,100) ;
- int number  = disturb(generator);
- string num = to_string(number) ;
-cout<<"Enter Destination Data: ";
-cin>>Destination;
-cout<<"Enter Country: " ;
-cin>>Country;
-cout<<"Enter Region: ";
-cin>>Region;
-string Location = num+" | "+Destination+" | "+Country+" | "+Region;
-MyFile<<Location<<endl;
-cout<<"Press 1 to Continue: " ;
-if(!(cin>>Input)) return;
-while(Input!=1){
-  MyFile.close() ;
-  return ;
-}
-AddDestinations();
+    string Destination ,Country,Region ;
+    int Input ;
+    uniform_int_distribution<int>disturb(1,100) ;
+    int number = disturb(generator);
+    number = generateDestinationId(number,destinationCount) ;
+    if(number==-1){
+        cout<<"Destination limit reached"<<endl;
+        return;
+    }
+    string num = to_string(number) ;
+    cout<<"Enter Destination Data: ";
+    if(!readField(Destination)) return;
+    for(int j=0;j<destinationCount;j++){
+        if(convertToLower(Destination)==convertToLower(destination[j])){
+            cout<<"Destination already exists"<<endl;
+            return;
+        }
+    }
+    cout<<"Enter Country: " ;
+    if(!readField(Country)) return;
+    cout<<"Enter Region: ";
+    if(!readField(Region)) return;
+    string Location = num+"|"+Destination+"|"+Country+"|"+Region;
+    if(!appendRecord("Destinations.txt",Location)){
+        cout<<"Could not save destination."<<endl;
+        return;
+    }
+    destinationID[destinationCount] = number;
+    destination[destinationCount] = Destination;
+    country[destinationCount] = Country;
+    region[destinationCount] = Region;
+    destinationCount++;
+    cout<<"Destination ID: "<<number<<endl;
+    cout<<"Press 1 to Continue or 0 to return: ";
+    if(!readNumber(&Input,0,1) || Input!=1) return;
+    return AddDestinations();
 }
 
 void DestinationDetail(){
-  string mydata ;
-  cout<<" ------------------------------------ \n" ;
-  cout<<"         DESTINATION DETAILS  \n" ;
-  cout<<" ------------------------------------ \n";
-  cout<<endl;
-  ofstream ReadFile("DestinationDetails.txt",ios::app);
-  // ReadFile<<
-  ifstream Read("Destinations.txt") ;
-  getline(Read,mydata) ;
-
+    string id, Descript,min,max,Season,Clothing;
+    int Input;
+    do{
+        cout<<" ------------------------------------ \n" ;
+        cout<<" DESTINATION DETAILS \n" ;
+        cout<<" ------------------------------------ \n";
+        cout<<endl;
+        viewAllDestinations();
+        int number;
+        cout<<"Enter Destination ID: ";
+        if(!readNumber(&number,1,100)) return;
+        if(findDestinationIndex(number)==-1 || findDetailIndex(number)!=-1){
+            cout<<"Invalid ID or details already added."<<endl;
+            return;
+        }
+        id = to_string(number);
+        cout<<"Enter a Description: " ;
+        if(!readField(Descript)) return;
+        cout<<"Best Travel Season: " ;
+        if(!readField(Season)) return;
+        cout<<"Enter Temperature Range \n" ;
+        cout<<"Minimum: " ;
+        if(!readField(min)) return;
+        cout<<"Maximum: ";
+        if(!readField(max)) return;
+        cout<<"Suggested Clothing: ";
+        if(!readField(Clothing)) return;
+        float low,high;
+        if(!validTemp(min,low) || !validTemp(max,high) || low>high){
+            cout<<"Invalid temperature range"<<endl;
+            return;
+        }
+        string Location = id+"|"+Descript+"|"+Season+"|"+min+"|"+max+"|"+Clothing;
+        if(!appendRecord("DestinationDetails.txt",Location)){
+            cout<<"Could not save details."<<endl;
+            return;
+        }
+        loadDestinationDetails();
+        cout<<"Details saved. Press 1 to Continue or 0 to return: ";
+        if(!readNumber(&Input,0,1)) return;
+    }while(Input == 1) ;
 }
 
 void Admin(){
-  int choice ;
-  cout<<" --------------------------------------------------------------- \n";
-  cout<<"             ADMIN PANEL \n";
-  cout<<" --------------------------------------------------------------- \n";
-  cout<<endl;
-  do{
-  cout<<"1. Add Destination \n";
-  cout<<"2. Add Destination Detail (pending) \n";
-  cout<<"3. Add Weather Information (pending) \n";
-
-  cout<<"4. Exit \n";
-  cout<<"Enter: ";
-  if(!readNumber(&choice,1,4)) return;
-  switch(choice){
-    case 1:
-      AddDestinations();
-      break ;
-    case 2:
-    case 3:
-      cout<<"Pending admin integration."<<endl;
-      break;
-  }
-} while(choice!= 4 && cin) ;
-  return ;
+    int choice ;
+    cout<<" --------------------------------------------------------------- \n";
+    cout<<" ADMIN PANEL \n";
+    cout<<" --------------------------------------------------------------- \n";
+    cout<<endl;
+    do{
+        cout<<"1. Add Destination \n";
+        cout<<"2. Add Destination Detail \n";
+        cout<<"3. Add Weather Information \n";
+        cout<<"4. Exit \n";
+        cout<<"Enter: ";
+        if(!readNumber(&choice,1,4)) return;
+        switch(choice){
+            case 1:
+                AddDestinations();
+                break ;
+            case 2:
+                DestinationDetail();
+                break ;
+            case 3:
+                WeatherInformation() ;
+                break ;
+            case 4:
+                break;
+        }
+    } while(choice!= 4) ;
+    return ;
 }
 
-int main(){
-  loadDestinations();
-  if(destinationCount==0)
-    cout<<"Check Destinations.txt. Each place needs a unique ID from 1 to 100 and four fields separated by |."<<endl;
-  loadWeatherData();
-  loadTrips();
-  int choice;
-  cout<<"--------------------------------------------------"<<endl;
-  cout<<"                 SAFAR SENSE             "<<endl;
-  cout<< "         YOUR SMART TRAVEL PARTNER   "<<endl;
-  cout<<" --------------------------------------------------"<<endl;
-
-
-  string user , pas;
-  ofstream MyFile("UserInfo.txt",ios::app);
-  do{
-  cout<< " MAIN MENU "<<"\n"<<endl;
-  cout<<" 1:SIGNUP"<<endl;
-  cout<<" 2:LOGIN"<<endl;
-  cout<<" 3:EXIT"<<endl<<"\n";
-  cout<<" ---------------------------------------------\n ";
-  cout<<"ENTER YOUR CHOICE: ";
-  if(!readNumber(&choice,1,3)) return 0;
-     if(choice == 1){
-       cout<<"ENTER A USERNAME: ";
-       if(!readField(user)) return 0;
-       cout<<"ENTER A PASSWORD: ";
-       if(!getline(cin >> ws,pas)) return 0;
-       // Saved trips belong to a username, so two accounts cannot share it.
-       ifstream accounts("UserInfo.txt");
-       string name, password;
-       bool taken = (user == "Muizz");
-       while(getline(accounts,name) && getline(accounts,password)){
-         if(name == user) taken = true;
-       }
-       if(taken){
-         cout<<"Username already taken."<<endl;
-         continue;
-       }
-       MyFile<<user<<endl;
-       MyFile<<pas<<endl;
-       cout<<"ACCOUNT CREATED SUCCESSFULLY! "<<endl;
-       cout<<" WELCOME TO SAFAR SENSE, "<<user<<endl;
-     }
-     if(choice == 2){
-      cout<<" --------------------------------"<<endl;
-      cout<<"           USER LOGIN           "<<endl;
-      cout<<" --------------------------------"<<endl;
-      cout<<"ENTER USERNAME: ";
-      if(!readField(user)) return 0;
-      cout<<"\n";
-      cout<<"ENTER A PASSWORD: ";
-      if(!getline(cin >> ws,pas)) return 0;
-     bool flag = false;
-      if(user == "Muizz" && pas == "1234"){
-        cout<<"WELCOME ADMIN "<<user<<endl;
-        Admin();
-        flag = true;
-      }
-     ifstream MyReadFile("UserInfo.txt");
-     string  data ;
-     getline(MyReadFile,data);
-     while(data != "" && flag != true){ // I USED || INSTEAD OF && HERE
-     if(user == data){
-       getline(MyReadFile,data);
-       if(pas == data){
-         cout<<"LOGIN SUCCESSFULL"<<endl;
-         currentUsername = user;
-         MainMenue() ;
-         currentUsername.clear();
-         flag = true;
-
-       }}
-      else{
-        getline(MyReadFile,data);
-      }
-      getline(MyReadFile,data);
-
-  } if(flag!= true){
-    if (user != data){
-      cout<<endl;
-      cout<< "USERNAME NOT FOUND"<<endl<<"\n";
-      cout<<"LOGIN FAILED! "<<endl<<"\n";
-      cout<<"PLEASE CHECK YOUR USERNAME AND TRY AGAIN"<<endl<<"\n";
+void signUp(){
+    if(!tripsLoadedSuccessfully){
+        cout << "Check trips.txt before creating an account.\n";
+        return;
     }
-    else{
-      cout<<"INCORRECT PASSWORD"<<endl;
+    string user, password;
+    cout << "Enter a username: ";
+    while(readField(user)){
+        string key = convertToLower(user);
+        bool taken = key == "muizz";
+        ifstream accounts("UserInfo.txt");
+        string name, stored;
+        while(getline(accounts,name)){
+            if(name.empty() || !getline(accounts,stored) || stored.empty()){
+                cout << "Incomplete account record\n";
+                return;
+            }
+            if(convertToLower(name) == key) taken = true;
+        }
+        if(!accounts.eof()){
+            cout << "Could not read UserInfo.txt\n";
+            return;
+        }
+        // Do not let a new account inherit an old user's saved trips.
+        for(int i=0; i<tripCount; i++){
+            if(convertToLower(tripUsername[i]) == key) taken = true;
+        }
+        if(!taken) break;
+        cout << "Username already taken. Enter another: ";
     }
-  }}}
-while(choice != 3 && cin);
-
-cout<<"Thank you for chosing Safar Sense "<<user;
-
+    if(!cin) return;
+    cout << "Enter a demo password: ";
+    if(!getline(cin >> ws,password)) return;
+    if(!appendRecord("UserInfo.txt", user + "\n" + password)){
+        cout << "Could not save account.\n";
+        return;
+    }
+    cout << "Account created successfully. Welcome to SafarSense, " << user << "!\n";
 }
 
-//ABRAR'S PART
+void login(){
+    string user, password;
+    cout << "Enter username: ";
+    if(!readField(user)) return;
+    cout << "Enter password: ";
+    if(!getline(cin >> ws,password)) return;
 
+    if(convertToLower(user) == "muizz"){
+        const char *adminPassword = getenv("SAFARSENSE_ADMIN_PASSWORD");
+        if(!adminPassword || !*adminPassword){
+            cout << "Admin login is disabled. Set SAFARSENSE_ADMIN_PASSWORD to enable it.\n";
+        }else if(password == adminPassword){
+            Admin();
+        }else{
+            cout << "Login failed.\n";
+        }
+        return;
+    }
+
+    ifstream accounts("UserInfo.txt");
+    string name, stored;
+    while(getline(accounts,name) && getline(accounts,stored)){
+        if(user == name && password == stored){
+            currentUsername = user;
+            cout << "Welcome back, " << user << "!\n";
+            mainMenu();
+            currentUsername.clear();
+            return;
+        }
+    }
+    cout << "Login failed.\n";
+}
+
+void accountMenu(){
+    if(!ofstream("UserInfo.txt",ios::app)){
+        cout << "Error opening UserInfo.txt\n";
+        return;
+    }
+    cout << "SAFARSENSE - YOUR SMART TRAVEL PARTNER\n";
+    while(true){
+        cout << "\nMAIN MENU\n1. Sign up\n2. Login\n3. Exit\nEnter your choice: ";
+        int choice;
+        if(!readNumber(&choice,1,3) || choice == 3) break;
+        if(choice == 1) signUp();
+        else login();
+    }
+    cout << "Thank you for choosing SafarSense.\n";
+}
+
+// Abrar Akbar - Weather information and delete trip
 
 // A destination and its weather can be at different positions in their arrays.
 int findWeatherIndex(int id){
@@ -740,7 +933,7 @@ void deleteTrip(){
     }
 }
 
-// SHAHERYAR'S PART
+// Shaheryar Ikram - Plan a trip, budget, saved trips and packing advice
 
 void loadDestinations(){
     ifstream file("Destinations.txt");
@@ -822,30 +1015,16 @@ int daysInMonth(int m,int y){
     return months[0][m-1];
 }
 
-void currentdate(){
-    long long seconds=time(0);
-    long long days=seconds/(24*60*60);
-    int y=1970;
-    while(true){
-        int days_in_year=isleapyear(y)?366:365;
-        if(days>=days_in_year){
-            days=days-days_in_year;
-            y++;
-        }
-        else {
-            break;
-        }
-    }
-    int m=0;
-    while(days>=daysInMonth(m+1,y)){
-        days=days-daysInMonth(m+1,y);
-        m++;
-    }
-    current_year=y;
-    current_month=m+1;
-    current_date=days+1;
-
+bool currentdate(){
+    time_t now = time(nullptr);
+    const tm *today = localtime(&now);
+    if(!today) return false;
+    current_year = today->tm_year + 1900;
+    current_month = today->tm_mon + 1;
+    current_date = today->tm_mday;
+    return true;
 }
+
 void dateselection(){
  cout<<"=================================================="<<endl;
     cout<<"              SELECT TRIP DATE          "<<endl;
@@ -1195,7 +1374,10 @@ void createTrip(){
         cout<<"Check trips.txt and the limit of 200 trips."<<endl;
         return;
     }
-    currentdate();
+    if(!currentdate()){
+        cout << "Could not read the current date." << endl;
+        return;
+    }
     destinationdisplay();
     selectdestination();
     if(!cin) return;
@@ -1208,4 +1390,26 @@ void createTrip(){
     else if(choice==3){
         cout<<"Trip cancelled"<<endl;
     }
+}
+
+// Abdul Muizz - Main
+int main(){
+    loadDestinations();
+    if(destinationCount==0){
+        cout<<"No destinations loaded. Check Destinations.txt"<<endl;
+        return 1;
+    }
+    loadDestinationDetails();
+    loadWeatherData();
+    // Never hide a failed trip-file replacement behind a new empty file.
+    if(!ifstream("trips.txt")){
+        if(ifstream("trips.bak")){
+            cout << "Recover your trips from trips.bak before starting SafarSense.\n";
+            return 1;
+        }
+        ofstream createTrips("trips.txt",ios::app);
+    }
+    loadTrips();
+    accountMenu();
+    return 0;
 }
