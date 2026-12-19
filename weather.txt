@@ -1,0 +1,10 @@
+37 | Murree | 5 | 18 | 30
+82 | Naran | 2 | 15 | 45
+19 | Hunza | 5 | 22 | 20
+64 | Skardu | 3 | 18 | 25
+91 | Swat | 8 | 24 | 35
+46 | Shogran | -2 | 8 | 65
+12 | Islamabad | 12 | 28 | 15
+73 | Lahore | 18 | 32 | 10
+28 | Neelum Valley | 4 | 17 | 50
+56 | Fairy Meadows | -3 | 10 | 55
