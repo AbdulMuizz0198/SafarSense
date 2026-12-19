@@ -196,359 +196,437 @@ cout<<"Thank you for chosing Safar Sense "<<user;
 
 
 //ABRAR'S PART
-#include <iostream>
-#include <string>
-#include <fstream>
-#include <cctype>
-#include <iomanip>
-using namespace std;
 
 
-//WEATHER MODULE
+// A destination and its weather can be at different positions in their arrays.
+int findWeatherIndex(int id){
+    for(int i = 0; i < weatherCount; i++){
+        if(weatherDestinationID[i] == id){
+            return i;
+        }
+    }
+    return -1;
+}
 
-//Global Variables
+int findDestinationIndex(int id){
+    for(int i = 0; i < destinationCount; i++){
+        if(destinationID[i] == id){
+            return i;
+        }
+    }
+    return -1;
+}
 
-const int MAX_DESTINATIONS = 100;
-int destinationID[MAX_DESTINATIONS];
-string destination[MAX_DESTINATIONS];
-float minTemp[MAX_DESTINATIONS];
-float maxTemp[MAX_DESTINATIONS];
-float rainProb[MAX_DESTINATIONS];
-int counter = 0;
+void displayWeather(int id){
+    int destinationIndex = findDestinationIndex(id);
+    if(destinationIndex == -1){
+        cout << "\nDestination Not Found\n";
+        return;
+    }
 
-// Temporary trip data
-const int MAX_TRIPS = 200;
+    int weatherIndex = findWeatherIndex(id);
+    if(weatherIndex == -1){
+        cout << "\nWeather Information Not Available\n";
+        return;
+    }
 
-string tripID[MAX_TRIPS] = {
-    "TRP001", "TRP002", "TRP003", "TRP004"
-};
+    cout << "\n" << string(50, '=') << "\n";
+    cout << "                 WEATHER DETAILS\n";
+    cout << string(50, '=') << "\n\n";
+    cout << "Destination ID: " << id << "\n";
+    cout << "Destination Name: " << destination[destinationIndex] << "\n";
+    cout << "Minimum Temperature: " << minTemp[weatherIndex] << " C\n";
+    cout << "Maximum Temperature: " << maxTemp[weatherIndex] << " C\n";
+    cout << "Rain Probability: " << rainProb[weatherIndex] << "%\n";
+    cout << string(50, '=') << "\n";
+}
 
-string tripUsername[MAX_TRIPS] = {
-    "Ali", "Ali", "Ahmed", "Ali"
-};
+void viewWeatherDetails(){
+    int searchID;
+    string input;
+    cout << "Enter destination ID: ";
+    if(!getline(cin >> ws , input)){
+        return;
+    }
+    if(input.length() == 0 || input.length() > 3){
+        cout << "\nInvalid destination ID\n";
+        return;
+    }
+    for(size_t i = 0; i < input.length(); i++){
+        if(input[i] < '0' || input[i] > '9'){
+            cout << "\nInvalid destination ID\n";
+            return;
+        }
+    }
+    searchID = stoi(input);
 
-int tripDestinationID[MAX_TRIPS] = {
-    37, 46, 19, 56
-};
-
-int tripCount = 4;
-
-string currentUsername = "Ali";
-
+    if(searchID < 1 || searchID > 100){
+        cout << "\nInvalid destination ID\n";
+        return;
+    }
+    displayWeather(searchID);
+}
 
 string convertToLower(string name){
-    for (int i=0 ; i < name.length() ; i++ ){
+    for(size_t i = 0; i < name.length(); i++){
         name[i] = tolower(static_cast<unsigned char>(name[i]));
     }
     return name;
 }
 
-//Function to show weather for saved trips
-void weatherForSavedTrip(){
+void printTripDate(int i){
+    if(tripDay[i] < 10) cout << "0";
+    cout << tripDay[i] << "/";
+    if(tripMonth[i] < 10) cout << "0";
+    cout << tripMonth[i] << "/" << tripYear[i];
+}
+
+// Both trip menus must check ownership when listing AND selecting a trip.
+int selectSavedTrip(){
+    bool hasTrips = false;
+    cout << left << setw(14) << "Trip ID" << setw(24) << "Destination" << "Travel Date\n";
+    cout << string(50, '-') << "\n";
+    for(int i = 0; i < tripCount; i++){
+        if(tripUsername[i] != currentUsername) continue;
+
+        int destinationIndex = findDestinationIndex(tripDestinationID[i]);
+        string name = "Unavailable";
+        if(destinationIndex != -1) name = destination[destinationIndex];
+
+        cout << left << setw(14) << tripID[i] << setw(24) << name;
+        printTripDate(i);
+        cout << "\n";
+        hasTrips = true;
+    }
+
+    if(!hasTrips){
+        cout << "\nYou have no saved trips\n";
+        return -1;
+    }
+
     string searchTripID;
-    int searchDestinationID = -1;
-    bool found = false , hasTrips = false;
-    cout << "Trip ID" << "\t\t" << "Destination ID" << "\n";
-    for(int i = 0 ; i < tripCount ; i++){
-        if(tripUsername[i] == currentUsername){
-            cout << tripID[i] << "\t\t" << tripDestinationID[i] << "\n"; 
-            hasTrips = true;
+    cout << "\nEnter trip ID: ";
+    if(!getline(cin >> ws, searchTripID)) return -1;
+
+    for(int i = 0; i < tripCount; i++){
+        if(tripID[i] == searchTripID && tripUsername[i] == currentUsername){
+            return i;
         }
     }
-    if(hasTrips == false){
-    cout << "You have no saved trips\n";
-    return;
-}
-    cout << "\nEnter trip ID: ";cin >> searchTripID;
-    for(int i=0 ; i < tripCount ; i++){
-        if(tripID[i] != searchTripID || tripUsername[i] != currentUsername)
-        continue;
-        searchDestinationID = tripDestinationID[i];
-        break;
-    }
-    if(searchDestinationID == -1){
-        cout << "Trip not found\n";return;
-    }
-    for(int i = 0 ; i < counter ; i++){
-         if(searchDestinationID == destinationID[i]){
-            cout << "\nDestination ID: " << destinationID[i];
-            cout << "\nDestination name: " << destination[i];
-            cout << "\nMinimum Temperature: " << minTemp[i];
-            cout << "\nMaximum Temperature: " << maxTemp[i];
-            cout << "\nRain Probability: " << rainProb[i]  << "%" << endl;
-
-            found = true;
-            break;
-        }
-    }
-    if(found == false){
-        cout << "Weather Information Not Available\n";
-        return;
-    }
+    cout << "\nTrip not found\n";
+    return -1;
 }
 
-//Function to search weather by destination name
+void weatherForSavedTrip(){
+    cout << "\nWEATHER FOR MY SAVED TRIP\n";
+    int tripIndex = selectSavedTrip();
+    if(tripIndex == -1) return;
+
+    displayWeather(tripDestinationID[tripIndex]);
+}
+
 void searchWeatherByDestinations(){
     string searchName;
-    bool found = false;
     cout << "Enter destination name for search: ";
-    getline(cin >> ws , searchName);
+    if(!getline(cin >> ws, searchName)) return;
 
-    for(int i = 0 ; i < counter ; i++){
-        if(convertToLower(searchName) == convertToLower(destination[i])){
-            cout << "Destination ID: " << destinationID[i];
-            cout << "\nDestination name: " << destination[i];
-            cout << "\nMinimum Temperature: " << minTemp[i];
-            cout << "\nMaximum Temperature: " << maxTemp[i];
-            cout << "\nRain Probability: " << rainProb[i] << "%" << endl;
-
-            found = true;
-            break;
+    searchName = convertToLower(searchName);
+    for(int i = 0; i < destinationCount; i++){
+        if(searchName == convertToLower(destination[i])){
+            displayWeather(destinationID[i]);
+            return;
         }
     }
-    if(found == false)
-        cout << "Destination Not Found\n";
-
-        return;
+    cout << "\nDestination Not Found\n";
 }
 
-
-//Function to view weather of all destinations
 void viewAllWeather(){
-    cout << left << setw(10) << "ID" 
-    << setw(20) << "DESTINATION " 
-    << setw(15) << "MIN TEMP"
-    << setw(15) << "MAX TEMP" 
-    << setw(10) << "RAIN" << "\n";
-    
-    cout << string(70 , '-') << endl;
-
-    for(int i = 0; i<counter; i++){
-        cout << left << setw(10) << destinationID[i] 
-                    << setw(20) << destination[i] 
-                    << setw(15) << minTemp[i]
-                    << setw(15) << maxTemp[i] 
-                    << setw(10) << rainProb[i] << "\n";
-
-    }
-    cout << string(70, '-') << endl;
-
-    /*int choice;
-    cout << "1. View Weather Details of a Destination\n2. Search Weather by Destination\n3. Return to Weather Menu\n\nEnter your choice:";
-    cin >> choice;
-    switch(choice){
-        case 1: 
-        
-    }*/
-    return;
-}
-
-void weatherMenu(){
-    int choice;
-    while(true){
-    cout << "------------------------------------------\n";
-    cout << "             WEATHER INFORMATION             \n";
-    cout << "------------------------------------------\n\n";
-
-    cout << "1. View Weather of All Destinations\n"
-        <<  "2. Search Weather by Destination\n"
-        <<  "3. View Weather for My Saved Trip\n"
-        <<  "4. Return to Main Menu\n"
-        <<  "\nEnter your choice: ";
-    cin >> choice;
-
-if(cin.fail()){
-    cin.clear();
-    cin.ignore(10000, '\n');
-    cout << "Invalid Input\n";
-    continue;
-}
-
-    switch(choice){
-        case 1: 
-        viewAllWeather();
-        break;
-        case 2: 
-        searchWeatherByDestinations();
-        break;
-        case 3: 
-        weatherForSavedTrip();
-        break;
-        case 4: 
+    if(weatherCount == 0){
+        cout << "\nWeather Information Not Available\n";
         return;
-        default: 
-        cout << "Invalid Input\n";
-        break;
     }
 
+    cout << left << setw(10) << "ID"
+         << setw(20) << "DESTINATION"
+         << setw(15) << "MIN TEMP(C)"
+         << setw(15) << "MAX TEMP(C)"
+         << setw(10) << "RAIN%" << "\n";
+    cout << string(70, '-') << "\n";
 
-}
-    return;
-}
+    for(int i = 0; i < weatherCount; i++){
+        int destinationIndex = findDestinationIndex(weatherDestinationID[i]);
+        string name = "Unavailable";
+        if(destinationIndex != -1) name = destination[destinationIndex];
 
-void loadWeatherData(){
-        string  id, name, min, max, rain;
-    ifstream MyFile("weather.txt");
-
-    if (!MyFile.is_open()){
-        cout << "File Not Found";
-        return ;
-
+        cout << left << setw(10) << weatherDestinationID[i]
+             << setw(20) << name
+             << setw(15) << minTemp[i]
+             << setw(15) << maxTemp[i]
+             << setw(10) << rainProb[i] << "\n";
     }
-        counter = 0;
+    cout << string(70, '-') << "\n";
 
-    while(counter < MAX_DESTINATIONS && getline(MyFile,id,'|')){
-        getline(MyFile,name,'|');
-        getline(MyFile,min,'|');
-        getline(MyFile,max,'|');
-        getline(MyFile,rain);
-        
-        destinationID[counter] = stoi(id);
-        destination[counter] = name.substr(1,name.length()-2);
-        minTemp[counter] = stof(min);
-        maxTemp[counter] = stof(max);
-        rainProb[counter] = stof(rain);
-
-        counter++;
-        
-    
-    }
-    MyFile.close();
-    return;
-}
-
-
-//DELETE TRIP MODULE
-
-
-void deleteTrip(){
-    int deleteIndex = -1 , searchDestinationID = -1;
-    string searchTripID;
-   
-    bool found = false , hasTrips = false;
-    cout << "Trip ID" << "\t\t" << "Destination ID" << "\n";
-    for(int i = 0 ; i < tripCount ; i++){
-        if(tripUsername[i] == currentUsername){
-            cout << tripID[i] << "\t\t" << tripDestinationID[i] << "\n"; 
-            hasTrips = true;
-        }
-    }
-    if(hasTrips == false){
-    cout << "You have no saved trips\n";
-    return;
-}
-    cout << "\nEnter trip ID: ";cin >> searchTripID;
-    for(int i=0 ; i < tripCount ; i++){
-        if(tripID[i] != searchTripID || tripUsername[i] != currentUsername)
-        continue;
-        deleteIndex = i;
-        break;
-    }
-    if(deleteIndex == -1){
-        cout << "Trip not found\n";return;
-    }
     int choice;
 
     while(true){
-    cout << "Are you sure you want to delete this trip?\n"
-        <<  "1. Yes\n2. No\n\nEnter your choice: ";
-    cin >> choice;
+        cout << "\n1. View Weather Details of a Destination\n"
+            << "2. Search Weather by Destination\n"
+            << "3. Return to Weather Menu\n"
+            << "\nEnter your choice: ";
 
-    
-    if(cin.fail()){
-        cin.clear();
-        cin.ignore(10000, '\n');
-        cout << "Invalid Input\n";
-        continue;
-    }
+        string input;
 
-    
+        if(!getline(cin >> ws , input)){
+            return;
+        }
+
+        if(input.length() != 1 || input[0] < '1' || input[0] > '3'){
+            cout << "\nInvalid Input\n";
+            continue;
+        }
+
+        choice = input[0] - '0';
+
         switch(choice){
             case 1:
-                for(int i = deleteIndex; i < tripCount - 1; i++){
-                    tripID[i] = tripID[i+1];
-                    tripUsername[i] = tripUsername[i+1];
-                    tripDestinationID[i] = tripDestinationID[i+1];
-                }
-
-                tripCount--;
-                cout << "Trip deleted successfully\n";
-                return;
-            case 2: 
-                cout << "Deletion cancelled\n";
-                return;
-            default: 
-                cout << "Invalid Input\n\n";
+                viewWeatherDetails();
                 break;
+
+            case 2:
+                searchWeatherByDestinations();
+                break;
+
+            case 3:
+                return;
         }
     }
-    return;
 }
-    
-int main(){
-    loadWeatherData();
-    weatherMenu();
-    return 0;
-}
-void weatherMenu(){
-    int choice;
-    cout << "------------------------------------------\n";
-    cout << "             WEATHER INFORMATION             \n";
-    cout << "------------------------------------------\n\n";
 
-    cout << "1. View Weather of All Destinations\n2. Search Weather by Destination\n3. View Weather for My Saved Trip\n4. Return to Main Menu\n\nEnter your choice: "; cin >> choice;
-    switch(choice){
-        case 1: 
-        viewAllWeather();
-        break;
-        case 2: 
-        searchWeatherByDestinations();
-        break;
-        case 3: 
-        weatherForSavedTrip();
-        break;
-        case 4: 
-        return;
-        default: 
-        cout << "Invalid Input\n";
-        weatherMenu();
+void weatherMenu(){
+    while(true){
+        cout << "\n------------------------------------------\n";
+        cout << "             WEATHER INFORMATION\n";
+        cout << "------------------------------------------\n\n";
+        cout << "1. View Weather of All Destinations\n"
+             << "2. Search Weather by Destination\n"
+             << "3. View Weather for My Saved Trip\n"
+             << "4. Return to Main Menu\n"
+             << "\nEnter your choice: ";
+
+        string input;
+        if(!getline(cin >> ws, input)) return;
+        if(input.length() != 1 || input[0] < '1' || input[0] > '4'){
+            cout << "\nInvalid Input\n";
+            continue;
+        }
+
+        int choice = input[0] - '0';
+        switch(choice){
+            case 1:
+                viewAllWeather();
+                break;
+            case 2:
+                searchWeatherByDestinations();
+                break;
+            case 3:
+                weatherForSavedTrip();
+                break;
+            case 4:
+                return;
+        }
     }
 }
 
 void loadWeatherData(){
-        string  id, name, min, max, rain;
-    ifstream MyFile("weather.txt");
-
-    if (!MyFile.is_open()){
-        cout << "File Not Found";
-        return ;
-
+    ifstream MyFile("WeatherInfo.txt");
+    weatherCount = 0;
+    if(!MyFile.is_open()){
+        cout << "WeatherInfo.txt not found\n";
+        return;
     }
-        counter = 0;
+    string line;
 
-    while(counter < MAX_DESTINATIONS && getline(MyFile,id,'|')){
-        getline(MyFile,name,'|');
-        getline(MyFile,min,'|');
-        getline(MyFile,max,'|');
-        getline(MyFile,rain);
-        
-        destinationID[counter] = stoi(id);
-        destination[counter] = name.substr(1,name.length()-2);
-        minTemp[counter] = stof(min);
-        maxTemp[counter] = stof(max);
-        rainProb[counter] = stof(rain);
+    while(getline(MyFile, line)){
+        int pipeCount = 0;
+        stringstream ss(line);
 
-        counter++;
-        
-    
+        for(size_t i = 0; i < line.length(); i++){
+            if(line[i] == '|'){
+                pipeCount++;
+            }
+        }
+        if(pipeCount != 3){
+            cout << "Invalid Record\n";
+            continue;
+        }
+
+        string id, minimum, maximum, rain;
+        if(!getline(ss, id, '|') ||
+            !getline(ss, minimum, '|') ||
+            !getline(ss, maximum, '|') ||
+            !getline(ss, rain)){
+
+            cout << "Incomplete records\n";
+            continue;
+        }
+
+        stringstream idStream(id);
+        stringstream minStream(minimum);
+        stringstream maxStream(maximum);
+        stringstream rainStream(rain);
+
+        int tempID;
+        float tempMinimum , tempMaximum , tempRain;
+        char extra;
+
+        //Validate destination ID
+        if(!(idStream >> tempID) || (idStream >> extra)){
+            cout << "Invalid Destination ID\n";
+            continue;
+        }
+
+        // Validate Minimum Temperature
+        if(!(minStream >> tempMinimum) || (minStream >> extra)){
+            cout << "Invalid Minimum Temperature\n";
+            continue;
+        }
+
+        // Validate Maximum Temperature
+        if(!(maxStream >> tempMaximum) || (maxStream >> extra)){
+            cout << "Invalid Maximum Temperature\n";
+            continue;
+        }
+
+        // Validate Rain Probability
+        if(!(rainStream >> tempRain) || (rainStream >> extra)){
+            cout << "Invalid Rain Probability\n";
+            continue;
+        }
+
+        // Destination ID validation
+        if(tempID < 1 || tempID > 100){
+            cout << "Destination ID Out of Range\n";
+            continue;
+        }
+
+        // Temperature validation
+        if(tempMinimum > tempMaximum){
+            cout << "Invalid Temperature Range\n";
+            continue;
+        }
+
+        // Rain probability validation
+        if(tempRain < 0 || tempRain > 100){
+            cout << "Invalid Rain Probability\n";
+            continue;
+        }
+
+        if(findDestinationIndex(tempID) == -1){
+            cout << "Destination Does Not Exist\n";
+            continue;
+        }
+
+        if(findWeatherIndex(tempID) != -1){
+            cout << "Duplicate Weather Record\n";
+            continue;
+        }
+        if(weatherCount >= MAX_DESTINATIONS){
+            cout << "Storage Capacity Reached\n";
+            break;
+        }
+
+        weatherDestinationID[weatherCount] = tempID;
+        minTemp[weatherCount] = tempMinimum;
+        maxTemp[weatherCount] = tempMaximum;
+        rainProb[weatherCount] = tempRain;
+        weatherCount++;
+
     }
     MyFile.close();
     return;
 }
 
-    
-int main(){
-    loadWeatherData();
-    weatherMenu();
-    return 0;
+// Write all remaining trips, including those of the other users.
+bool saveAllTrips(){
+    if(!tripsLoadedSuccessfully) return false;
+
+    ofstream file("trips.tmp");
+    if(!file) return false;
+    for(int i=0; i<tripCount; i++){
+        file << tripID[i] << "|" << tripUsername[i] << "|" << tripDestinationID[i]
+             << "|" << tripDay[i] << "|" << tripMonth[i] << "|" << tripYear[i]
+             << "|" << tripDuration[i] << "|" << tripTravellers[i]
+             << "|" << tripPerPersonBudget[i] << "|" << tripGroupBudget[i] << "\n";
+    }
+    file.close();
+    if(!file) return false;
+
+    // Keep the original until the replacement is ready.
+    ifstream backup("trips.bak");
+    if(backup || rename("trips.txt","trips.bak") != 0) return false;
+    if(rename("trips.tmp","trips.txt") != 0){
+        if(rename("trips.bak","trips.txt") != 0)
+            cout << "Recover your trips from trips.bak\n";
+        return false;
+    }
+    if(remove("trips.bak") != 0) cout << "Backup kept in trips.bak\n";
+    lastTripNeedsNewLine = false;
+    return true;
+}
+
+void deleteTrip(){
+    cout << "\nDELETE A TRIP\n";
+    if(!tripsLoadedSuccessfully){
+        cout << "Cannot delete until trips.txt loads completely.\n";
+        return;
+    }
+    int deleteIndex = selectSavedTrip();
+    if(deleteIndex == -1) return;
+
+    int destinationIndex = findDestinationIndex(tripDestinationID[deleteIndex]);
+    cout << "\nTrip ID: " << tripID[deleteIndex] << "\n";
+    cout << "Destination: ";
+    if(destinationIndex == -1) cout << "Unavailable";
+    else cout << destination[destinationIndex];
+    cout << "\nTravel Date: ";
+    printTripDate(deleteIndex);
+    cout << "\n";
+
+    while(true){
+        cout << "Delete this trip permanently?\n"
+             << "1. Yes\n2. No\n\nEnter your choice: ";
+        string input;
+        if(!getline(cin >> ws, input)) return;
+
+        if(input == "2"){
+            cout << "\nDeletion cancelled\n";
+            return;
+        }
+        if(input != "1"){
+            cout << "\nInvalid Input\n";
+            continue;
+        }
+
+        // Keep all ten fields of each trip together as we close the gap.
+        for(int i = deleteIndex; i < tripCount - 1; i++){
+            tripID[i] = tripID[i+1];
+            tripUsername[i] = tripUsername[i+1];
+            tripDestinationID[i] = tripDestinationID[i+1];
+            tripDay[i] = tripDay[i+1];
+            tripMonth[i] = tripMonth[i+1];
+            tripYear[i] = tripYear[i+1];
+            tripDuration[i] = tripDuration[i+1];
+            tripTravellers[i] = tripTravellers[i+1];
+            tripPerPersonBudget[i] = tripPerPersonBudget[i+1];
+            tripGroupBudget[i] = tripGroupBudget[i+1];
+        }
+        tripCount--;
+        if(saveAllTrips()){
+            cout << "\nTrip deleted successfully\n";
+        }else{
+            cout << "\nCould not save changes. Reloading trips.\n";
+            loadTrips();
+        }
+        return;
+    }
 }
