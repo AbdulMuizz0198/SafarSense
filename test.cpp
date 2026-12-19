@@ -13,6 +13,8 @@ using namespace std;
 
 const int MAX_DESTINATIONS = 100;
 const int MAX_TRIPS = 200;
+const int MAX_TRIP_DAYS = 3650;
+const int MAX_TRAVELLERS = 10000;
 
 string currentUsername;
 
@@ -94,6 +96,13 @@ bool readNumber(int *number, int low, int high){
         cout<<"Enter a whole number from "<<low<<" to "<<high<<": ";
     }
     return false;
+}
+
+// cin >> ws skips leading spaces. Ignore accidental spaces at the end too.
+void trimEnd(string &text){
+    while(!text.empty() && isspace(static_cast<unsigned char>(text.back()))){
+        text.pop_back();
+    }
 }
 
 bool readField(string &value){
@@ -309,6 +318,7 @@ void AddDestinations(){
     string num = to_string(number) ;
     cout<<"Enter Destination Data: ";
     if(!readField(Destination)) return;
+    trimEnd(Destination);
     for(int j=0;j<destinationCount;j++){
         if(convertToLower(Destination)==convertToLower(destination[j])){
             cout<<"Destination already exists"<<endl;
@@ -417,6 +427,7 @@ void signUp(){
     string user, password;
     cout << "Enter a username: ";
     while(readField(user)){
+        trimEnd(user);
         string key = convertToLower(user);
         bool taken = key == "muizz";
         ifstream accounts("UserInfo.txt");
@@ -453,6 +464,7 @@ void login(){
     string user, password;
     cout << "Enter username: ";
     if(!readField(user)) return;
+    trimEnd(user);
     cout << "Enter password: ";
     if(!getline(cin >> ws,password)) return;
 
@@ -570,6 +582,7 @@ void viewWeatherDetails(){
 }
 
 string convertToLower(string name){
+    trimEnd(name);
     for(size_t i = 0; i < name.length(); i++){
         name[i] = tolower(static_cast<unsigned char>(name[i]));
     }
@@ -1057,9 +1070,9 @@ void dateselection(){
        (year==current_year && month==current_month && date<current_date));
  cout<<"=================================================="<<endl;
     cout<<"Enter the number of days for your trip: ";
-    if(!readNumber(&days,1,3650)) return;
+    if(!readNumber(&days,1,MAX_TRIP_DAYS)) return;
     cout<<"Enter the number of travellers for your trip: ";
-    if(!readNumber(&travellers,1,10000)) return;
+    if(!readNumber(&travellers,1,MAX_TRAVELLERS)) return;
     cout<<"Your trip is scheduled for "<<days<<" days with "<<travellers<<" travellers."<<endl;
     cout<<"Trip Date: "<<date<<"/"<<month<<"/"<<year<<endl;
    cout<<"=================================================="<<endl;
@@ -1110,7 +1123,7 @@ void budgetestimation(){
             else if (change == 3)
             {
                 cout << "Enter number of travellers: ";
-                if(!readNumber(&travellers,1,10000)) return;
+                if(!readNumber(&travellers,1,MAX_TRAVELLERS)) return;
             }
             else
             {
@@ -1158,7 +1171,9 @@ void loadTrips(){
             continue;
         }
         if(tripDay[i]<1 || tripDay[i]>daysInMonth(tripMonth[i],tripYear[i]) ||
-           tripYear[i]<1 || tripYear[i]>9999 || tripDuration[i]<1 || tripTravellers[i]<1){
+           tripYear[i]<1 || tripYear[i]>9999 ||
+           tripDuration[i]<1 || tripDuration[i]>MAX_TRIP_DAYS ||
+           tripTravellers[i]<1 || tripTravellers[i]>MAX_TRAVELLERS){
             tripsLoadedSuccessfully=false;
             continue;
         }
