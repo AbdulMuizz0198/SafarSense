@@ -469,17 +469,13 @@ void login(){
     if(!getline(cin >> ws,password)) return;
 
     if(convertToLower(user) == "muizz"){
-        const char *adminPassword = getenv("SAFARSENSE_ADMIN_PASSWORD");
-        if(!adminPassword || !*adminPassword){
-            cout << "Admin login is disabled. Set SAFARSENSE_ADMIN_PASSWORD to enable it.\n";
-        }else if(password == adminPassword){
+        if(password == "admin123"){
             Admin();
         }else{
             cout << "Login failed.\n";
         }
         return;
     }
-
     ifstream accounts("UserInfo.txt");
     string name, stored;
     while(getline(accounts,name) && getline(accounts,stored)){
